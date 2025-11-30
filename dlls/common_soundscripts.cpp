@@ -71,6 +71,12 @@ const NamedSoundScript single9mmSoundScript = {
 	"NPC.9MMSingle"
 };
 
+const NamedSoundScript single556SoundScript = {
+	CHAN_WEAPON,
+	{"weapons/ar1.wav", "weapons/ar2.wav", "weapons/ar3.wav"},
+	"NPC.566Single"
+};
+
 const NamedSoundScript burst9mmSoundScript = {
 	CHAN_WEAPON,
 	{"hgrunt/gr_mgun1.wav", "hgrunt/gr_mgun2.wav"},
@@ -274,6 +280,18 @@ const NamedSoundScript nvgOffSoundScript = {
 	CHAN_WEAPON,
 	{},
 	"Player.NVGOff"
+};
+
+const NamedSoundScript pistoltorchOnSoundScript = {
+	CHAN_WEAPON,
+	{"items/pistoltorch.wav"},
+	"Player.PistolTorchOn"
+};
+
+const NamedSoundScript pistoltorchOffSoundScript = {
+	CHAN_WEAPON,
+	{"items/pistoltorch.wav"},
+	"Player.PistolTorchOff"
 };
 
 const NamedSoundScript deathSoundScript = {

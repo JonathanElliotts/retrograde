@@ -31,7 +31,7 @@ bool CBasePlayerWeapon::CanDeploy( void )
 {
 	bool bHasAmmo = false;
 
-	if( !UsesAmmo() )
+	if( !UsesAmmo() || this->WeaponId() == WEAPON_GLOCK)
 	{
 		// this weapon doesn't use ammo, can always deploy.
 		return true;
@@ -108,8 +108,13 @@ bool CanAttack( float attack_time, float curtime, bool isPredicted )
 #endif
 }
 
+void CBasePlayerWeapon::ItemPostFrame_Always(void) {
+
+}
+
 void CBasePlayerWeapon::ItemPostFrame( void )
 {
+
 	if( ( m_fInReload ) && ( m_pPlayer->m_flNextAttack <= UTIL_WeaponTimeBase() ) )
 	{
 		int maxClip = iMaxClip();

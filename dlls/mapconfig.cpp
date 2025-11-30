@@ -100,6 +100,10 @@ bool ReadMapConfigFromText(MapConfig& mapConfig, byte* pMemFile, int fileSize)
 			{
 				mapConfig.suit_light = MapConfig::SUIT_LIGHT_FLASHLIGHT;
 			}
+			else if (strcmp(value, "pt") == 0 || strcmp(value, "pistoltorch") == 0)
+			{
+				mapConfig.suit_light = MapConfig::SUIT_LIGHT_PISTOLTORCH;
+			}
 			else if (strcmp(value, "nvg") == 0 || strcmp(value, "nightvision") == 0)
 			{
 				mapConfig.suit_light = MapConfig::SUIT_LIGHT_NVG;

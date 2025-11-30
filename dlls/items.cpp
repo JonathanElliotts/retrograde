@@ -966,6 +966,39 @@ public:
 };
 LINK_ENTITY_TO_CLASS(item_nvgs, CItemNVG)
 
+class CItemPistolTorch : public CItem
+{
+public:
+	void Spawn()
+	{
+		Precache();
+		SetMyModel("sprites/iunknown.spr");
+		pev->solid = SOLID_NOT;
+		pev->effects = EF_NODRAW;
+		CItem::Spawn();
+	}
+	void Precache()
+	{
+		PrecacheMyModel("sprites/iunknown.spr");
+	}
+	bool MyTouch(CBasePlayer* pPlayer) override
+	{
+		if (g_modFeatures.suit_light_allow_both)
+		{
+			if (pPlayer->HasPistolTorch())
+				return false;
+		}
+		else if (pPlayer->HasSuitLight())
+			return false;
+		pPlayer->SetPistolTorch();
+		MESSAGE_BEGIN(MSG_ONE, gmsgItemPickup, NULL, pPlayer->pev);
+		WRITE_STRING(STRING(pev->classname));
+		MESSAGE_END();
+		return true;
+	}
+};
+LINK_ENTITY_TO_CLASS(item_pistoltorch, CItemPistolTorch)
+
 //=========================================================
 // Generic item
 //=========================================================

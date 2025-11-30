@@ -126,6 +126,7 @@ set (CLDLL_SOURCES
 	message.cpp
 	MOTD.cpp
 	nightvision.cpp
+	pistoltorch.cpp
 	parsemsg.cpp
 	../pm_shared/pm_debug.cpp
 	../pm_shared/pm_math.cpp

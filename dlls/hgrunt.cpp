@@ -64,6 +64,7 @@ extern DLL_GLOBAL int		g_iSkillLevel;
 #define HGRUNT_HANDGRENADE			( 1 << 1)
 #define HGRUNT_GRENADELAUNCHER			( 1 << 2)
 #define HGRUNT_SHOTGUN				( 1 << 3)
+#define HGRUNT_M4				( 1 << 4)
 
 #define HEAD_GROUP					1
 #define HEAD_GRUNT					0
@@ -74,6 +75,7 @@ extern DLL_GLOBAL int		g_iSkillLevel;
 #define GUN_MP5						0
 #define GUN_SHOTGUN					1
 #define GUN_NONE					2
+#define GUN_M4						3
 
 //=========================================================
 // Monster's Anim Events Go Here
@@ -271,7 +273,7 @@ void CHGrunt::DropMyItems(bool isGibbed)
 		}
 		if( FBitSet( pev->weapons, HGRUNT_SHOTGUN ) ) {
 			DropMyItem( "weapon_shotgun", vecGunPos, vecGunAngles, isGibbed );
-		} else if ( FBitSet( pev->weapons, HGRUNT_9MMAR ) ) {
+		} else if ( FBitSet( pev->weapons, HGRUNT_9MMAR ) || FBitSet(pev->weapons, HGRUNT_M4)) {
 			DropMyItem( "weapon_9mmAR", vecGunPos, vecGunAngles, isGibbed );
 		}
 		if( FBitSet( pev->weapons, HGRUNT_GRENADELAUNCHER ) ) {
@@ -563,7 +565,7 @@ bool CHGrunt::CheckRangeAttack2Impl( float grenadeSpeed, float flDot, float flDi
 int CHGrunt::GetRangeAttack1Sequence()
 {
 	// grunt is either shooting standing or shooting crouched
-	if( FBitSet( pev->weapons, HGRUNT_9MMAR ) )
+	if( FBitSet( pev->weapons, HGRUNT_9MMAR ))
 	{
 		if( m_fStanding )
 		{
@@ -574,6 +576,19 @@ int CHGrunt::GetRangeAttack1Sequence()
 		{
 			// get crouching shoot
 			return LookupSequence( "crouching_mp5" );
+		}
+	}
+	else if (FBitSet(pev->weapons, HGRUNT_M4))
+	{
+		if (m_fStanding)
+		{
+			// get aimable sequence
+			return LookupSequence("standing_mp5");
+		}
+		else
+		{
+			// get crouching shoot
+			return LookupSequence("crouching_m4");
 		}
 	}
 	else
@@ -819,6 +834,28 @@ void CHGrunt::Shoot( void )
 }
 
 //=========================================================
+// Shoot m4
+//=========================================================
+void CHGrunt::M4(void)
+{
+	Vector vecShootOrigin = GetGunPosition();
+	Vector vecShootDir = ShootAtEnemy(vecShootOrigin);
+
+	UTIL_MakeVectors(pev->angles);
+
+	Vector vecShellVelocity = gpGlobals->v_right * RANDOM_FLOAT(40, 90) + gpGlobals->v_up * RANDOM_FLOAT(75, 200) + gpGlobals->v_forward * RANDOM_FLOAT(-40, 40);
+	EjectBrass(vecShootOrigin - vecShootDir * 24, vecShellVelocity, pev->angles.y, m_iBrassShell, TE_BOUNCE_SHELL);
+	FireBullets(1, vecShootOrigin, vecShootDir, VECTOR_CONE_15DEGREES, 2048, BULLET_MONSTER_MP5); // shoot +-5 degrees
+
+	pev->effects |= EF_MUZZLEFLASH;
+
+	m_cAmmoLoaded--;// take away a bullet!
+
+	Vector angDir = UTIL_VecToAngles(vecShootDir);
+	SetBlending(0, angDir.x);
+}
+
+//=========================================================
 // Shoot
 //=========================================================
 void CHGrunt::Shotgun( void )
@@ -848,6 +885,12 @@ void CHGrunt::PlayFirstBurstSounds()
 {
 	// the first round of the three round burst plays the sound and puts a sound in the world sound list.
 	EmitSoundScript(burst9mmSoundScript);
+}
+
+void CHGrunt::Play556Sounds()
+{
+	// the first round of the three round burst plays the sound and puts a sound in the world sound list.
+	EmitSoundScript(single556SoundScript);
 }
 
 void CHGrunt::PlayReloadSound()
@@ -940,10 +983,15 @@ void CHGrunt::HandleAnimEvent( MonsterEvent_t *pEvent )
 			break;
 		case HGRUNT_AE_BURST1:
 		{
-			if( FBitSet( pev->weapons, HGRUNT_9MMAR ) )
+			if( FBitSet( pev->weapons, HGRUNT_9MMAR ))
 			{
 				Shoot();
 				PlayFirstBurstSounds();
+			} 
+			else if (FBitSet(pev->weapons, HGRUNT_M4))
+			{
+				M4();
+				Play556Sounds();
 			}
 			else
 			{
@@ -1030,6 +1078,16 @@ void CHGrunt::Spawn()
 		// pev->weapons = HGRUNT_9MMAR | HGRUNT_GRENADELAUNCHER;
 	}
 
+	if (FBitSet(pev->weapons, HGRUNT_M4))
+	{
+		SetBodygroup(GUN_GROUP, GUN_M4);
+		m_cClipSize = 30;
+	}
+	else
+	{
+		m_cClipSize = GRUNT_CLIP_SIZE;
+	}
+
 	if( FBitSet( pev->weapons, HGRUNT_SHOTGUN ) )
 	{
 		SetBodygroup( GUN_GROUP, GUN_SHOTGUN );
@@ -1039,6 +1097,7 @@ void CHGrunt::Spawn()
 	{
 		m_cClipSize = GRUNT_CLIP_SIZE;
 	}
+
 	m_cAmmoLoaded = m_cClipSize;
 
 	if (m_desiredSkin == 1)
@@ -1091,6 +1150,7 @@ void CHGrunt::Precache()
 
 	RegisterAndPrecacheSoundScript(reloadSoundScript, NPC::reloadSoundScript);
 	RegisterAndPrecacheSoundScript(burst9mmSoundScript, NPC::burst9mmSoundScript);
+	RegisterAndPrecacheSoundScript(single556SoundScript, NPC::single556SoundScript);
 	RegisterAndPrecacheSoundScript(grenadeLaunchSoundScript, NPC::grenadeLaunchSoundScript);
 	RegisterAndPrecacheSoundScript(shotgunSoundScript, NPC::shotgunSoundScript);
 

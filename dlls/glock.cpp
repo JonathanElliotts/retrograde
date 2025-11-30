@@ -20,8 +20,77 @@
 #include "weapons.h"
 #include "player.h"
 
+LINK_ENTITY_TO_CLASS(glock_light, CGlockLight)
+
+
+CGlockLight* CGlockLight::CreateSpot(edict_t* pOwner)
+{
+	CGlockLight* pSpot = GetClassPtr((CGlockLight*)NULL);
+	pSpot->Spawn();
+
+	pSpot->pev->classname = MAKE_STRING("laser_spot");
+
+	return pSpot;
+}
+
+//=========================================================
+//=========================================================
+void CGlockLight::Spawn(void)
+{
+	
+	pev->movetype = MOVETYPE_NONE;
+	pev->solid = SOLID_NOT;
+
+	pev->rendermode = kRenderGlow;
+	pev->renderfx = kRenderFxNoDissipation;
+	pev->renderamt = 80;
+	pev->scale = 0.15f;
+
+	SET_MODEL(ENT(pev), "sprites/torchglow.spr");
+	UTIL_SetOrigin(pev, pev->origin);
+}
+
+//=========================================================
+// Suspend- make the laser sight invisible. 
+//=========================================================
+void CGlockLight::Suspend(float flSuspendTime)
+{
+	pev->effects |= EF_NODRAW;
+	SetThink(&CGlockLight::Revive);
+	pev->nextthink = gpGlobals->time + flSuspendTime;
+}
+
+//=========================================================
+// Revive - bring a suspended laser sight back.
+//=========================================================
+void CGlockLight::Revive(void)
+{
+	pev->effects &= ~EF_NODRAW;
+	SetThink(NULL);
+}
+
+KilledResult CGlockLight::Killed(entvars_t* pevInflictor, entvars_t* pevAttacker, int iGib)
+{
+	return CBaseEntity::Killed(pevInflictor, pevAttacker, iGib);
+}
+
+void CGlockLight::Precache(void)
+{
+	PRECACHE_MODEL("sprites/torchglow.spr");
+}
+
+// -------------------------------- Glock -------------------------------- //
+
+
 LINK_ENTITY_TO_CLASS( weapon_glock, CGlock )
 LINK_WEAPON_TO_CLASS( weapon_9mmhandgun, CGlock )
+
+void CGlock::ItemPostFrame_Always()
+{
+	UpdateSpot();
+	CBasePlayerWeapon::ItemPostFrame_Always();	
+}
+
 
 void CGlock::Spawn()
 {
@@ -33,6 +102,8 @@ void CGlock::Spawn()
 	InitMaxClip(GLOCK_MAX_CLIP);
 
 	FallInit();// get ready to fall down.
+
+	m_fSpotActive = 1;
 }
 
 void CGlock::Precache( void )
@@ -52,6 +123,8 @@ void CGlock::Precache( void )
 
 	m_usFireGlock1 = PRECACHE_EVENT( 1, "events/glock1.sc" );
 	m_usFireGlock2 = PRECACHE_EVENT( 1, "events/glock2.sc" );
+
+	PRECACHE_MODEL("sprites/torchglow.spr");
 }
 
 bool CGlock::GetItemInfo( ItemInfo *p )
@@ -81,16 +154,36 @@ bool CGlock::Deploy()
 
 void CGlock::SecondaryAttack( void )
 {
-	GlockFire( 0.1f, 0.2f, false );
+	#if FEATURE_RETROGRADE_PISTOLTORCH
+		GlockFire(0.02f, 0.2f, false, true);
+	#else
+		GlockFire(0.02f, 0.2f, false);
+	#endif
 }
 
 void CGlock::PrimaryAttack( void )
 {
-	GlockFire( 0.01f, 0.3f, true );
+	#if FEATURE_RETROGRADE_PISTOLTORCH
+		GlockFire( 0.01f, 0.3f, true, false );
+	#else
+		GlockFire(0.01f, 0.3f, true);
+	#endif
 }
 
-void CGlock::GlockFire(float flSpread, float flCycleTime, bool fUseAutoAim )
+#if FEATURE_RETROGRADE_PISTOLTORCH
+void CGlock::GlockFire(float flSpread, float flCycleTime, bool fUseAutoAim, bool fUseFlashlight)
+#else
+void CGlock::GlockFire(float flSpread, float flCycleTime, bool fUseAutoAim)
+#endif
 {
+	#if FEATURE_RETROGRADE_PISTOLTORCH
+	if (fUseFlashlight == true) {
+		m_pPlayer->pev->impulse = 100;
+		m_flNextPrimaryAttack = m_flNextSecondaryAttack = GetNextAttackDelay(0.3f);
+		return;
+	}
+	#endif
+
 	if( !HasAmmoToFire() )
 	{
 		if( m_fFireOnEmpty )
@@ -150,6 +243,7 @@ void CGlock::GlockFire(float flSpread, float flCycleTime, bool fUseAutoAim )
 	CheckOutOfAmmo();
 
 	m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + UTIL_SharedRandomFloat( m_pPlayer->random_seed, 10, 15 );
+
 }
 
 void CGlock::Reload( void )
@@ -168,10 +262,12 @@ void CGlock::Reload( void )
 	{
 		m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + UTIL_SharedRandomFloat( m_pPlayer->random_seed, 10, 15 );
 	}
+	
 }
 
 void CGlock::WeaponIdle( void )
 {
+
 	ResetEmptySound();
 
 	m_pPlayer->GetAutoaimVector( AUTOAIM_10DEGREES );
@@ -202,4 +298,49 @@ void CGlock::WeaponIdle( void )
 		}
 		SendWeaponAnim( iAnim );
 	}
+}
+
+void CGlock::Holster() {
+#if !CLIENT_DLL
+	if (m_pSpot)
+	{
+		m_pSpot->Killed(NULL, NULL, GIB_NEVER);
+		m_pSpot = NULL;
+	}
+#endif
+}
+
+void CGlock::UpdateSpot(void)
+{
+#if !CLIENT_DLL
+	
+	if (m_fSpotActive)
+	{
+
+		if (!m_pSpot)
+		{
+			m_pSpot = CGlockLight::CreateSpot(m_pPlayer->edict());
+		}
+
+		
+		Vector viewPos = m_pPlayer->pev->origin + m_pPlayer->pev->view_ofs;
+		
+		float speed = m_pPlayer->pev->velocity.Length2D();
+		float time = gpGlobals->time;  // server time
+		float bobAmount = speed * 0.01f;  // scale factor
+
+		/*
+		float bobOffsetZ = sin(time * 0.01f * 2.0f * M_PI) * bobAmount * -1;
+		Vector bobOffset(0, 0, bobOffsetZ);*/
+
+		Vector finalPosition;
+
+		VectorAdd(m_pPlayer->pistolTorchPos, viewPos, finalPosition)
+
+		UTIL_SetOrigin(m_pSpot->pev, finalPosition);
+
+		ALERT(at_console, "Light position: %.2f %.2f %.2f\n", finalPosition.x, finalPosition.y, finalPosition.z);
+		
+	}
+#endif
 }

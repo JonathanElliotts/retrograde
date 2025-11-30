@@ -211,9 +211,11 @@ bool ModFeatures::SetValue(const char *key, const char *value)
 			suit_light = SUIT_LIGHT_FLASHLIGHT;
 		else if (strcmp(value, "nvg") == 0 || strcmp(value, "nightvision") == 0)
 			suit_light = SUIT_LIGHT_NVG;
+		else if (strcmp(value, "pt") == 0 || strcmp(value, "pistoltorch") == 0)
+			suit_light = SUIT_LIGHT_PISTOLTORCH;
 		else
 		{
-			ALERT(at_console, "Parameter '%s' should be one of the following: nothing, flashlight, nvg", key);
+			ALERT(at_console, "Parameter '%s' should be one of the following: nothing, flashlight, nvg, pistoltorch", key);
 			return false;
 		}
 		return true;

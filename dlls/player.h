@@ -129,6 +129,9 @@ enum sbar_data
 class CBasePlayer : public CBaseMonster
 {
 public:
+	// Retrograde
+	Vector pistolTorchPos;
+
 	// Spectator camera
 	void	Observer_FindNextPlayer( bool bReverse );
 	void	Observer_HandleButtons();
@@ -310,8 +313,12 @@ public:
 	{
 		return FEATURE_NIGHTVISION && (m_iItemsBits & PLAYER_ITEM_NIGHTVISION) != 0;
 	}
+	bool HasPistolTorch() const
+	{
+		return FEATURE_RETROGRADE_PISTOLTORCH && (m_iItemsBits & PLAYER_ITEM_PISTOLTORCH) != 0;
+	}
 	bool HasSuitLight() const {
-		return HasFlashlight() || HasNVG();
+		return HasFlashlight() || HasNVG() || HasPistolTorch();
 	}
 	void RemoveSuitLight();
 
@@ -323,11 +330,19 @@ public:
 	}
 	void SetFlashlightOnly();
 	void RemoveFlashlight();
+
 	void SetNVG() {
 		m_iItemsBits |= PLAYER_ITEM_NIGHTVISION;
 	}
 	void SetNVGOnly();
 	void RemoveNVG();
+
+	void SetPistolTorch() {
+		m_iItemsBits |= PLAYER_ITEM_PISTOLTORCH;
+	}
+	void SetPistolTorchOnly();
+	void RemovePistolTorch();
+	void ForceSwitchToPistol();
 
 	void SetSuitAndDefaultLight();
 	void SetDefaultLight();
@@ -345,16 +360,23 @@ public:
 	bool			IsOnLadder( void );
 	bool FlashlightIsOn() { return FBitSet(pev->effects, EF_DIMLIGHT); }
 	bool NVGIsOn() { return m_fNVGisON; }
-	bool SuitLightIsOn( void ) { return FlashlightIsOn() || NVGIsOn(); }
+	bool PistolTorchIsOn() { return m_fPistolTorchisON; }
+	bool SuitLightIsOn(void) { return FlashlightIsOn() || NVGIsOn() || PistolTorchIsOn(); };
 	void SuitLightTurnOn( void );
 	void SuitLightTurnOff( bool playOffSound = true );
 	void UpdateSuitLightBattery( bool on );
+
 	void FlashlightToggle();
 	void FlashlightTurnOn();
 	void FlashlightTurnOff( bool playOffSound = true );
+
 	void NVGToggle();
 	void NVGTurnOn();
 	void NVGTurnOff( bool playOffSound = true );
+
+	void PistolTorchToggle();
+	void PistolTorchTurnOn();
+	void PistolTorchTurnOff(bool playOffSound = true);
 
 	void UpdatePlayerSound ( void );
 	void DeathSound ( void );
@@ -473,6 +495,7 @@ public:
 	int m_DisplacerSndRoomtype;
 #endif
 	bool	m_fNVGisON;
+	bool	m_fPistolTorchisON;
 	friend class CDisplacer;
 	friend class CTriggerXenReturn;
 

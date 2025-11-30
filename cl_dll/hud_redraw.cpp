@@ -189,6 +189,7 @@ int CHud::Redraw( float flTime, int intermission )
 		}
 	}
 	m_Nightvision.Draw( flTime );
+	m_Pistoltorch.Draw(flTime);
 
 	// are we in demo mode? do we need to draw the logo in the top corner?
 	if( m_iLogo )

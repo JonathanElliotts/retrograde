@@ -600,6 +600,29 @@ private:
 	int m_iFrame, m_nFrameCount;
 #endif
 };
+//----
+
+class CHudPistoltorch : public CHudBase
+{
+public:
+	int Init(void);
+	int VidInit(void);
+	int Draw(float flTime);
+	void Reset(void);
+	int MsgFunc_Pistoltorch(const char* pszName, int iSize, void* pbuf);
+	bool IsOn();	
+	void DrawLight(float flTime);
+	void UpdateDynLight(dlight_t* dynLight, float radius, const Vector& origin);
+	void Removelight();
+	dlight_t* MakeDynLight(float flTime, int r, int g, int b);
+	dlight_t* m_pLight;
+	void moveSpriteA(cl_entity_s* viewent);
+	void moveSpriteB(cl_entity_s* viewent);
+	void moveSpriteC(void);
+private:
+	int m_fOn;
+};
+
 //
 //-----------------------------------------------------
 //
@@ -1014,6 +1037,10 @@ public:
 	{
 		return (m_iItemBits & PLAYER_ITEM_NIGHTVISION) != 0;
 	}
+	bool HasPistolTorch() const
+	{
+		return (m_iItemBits & PLAYER_ITEM_PISTOLTORCH) != 0;
+	}
 	bool HasWeapon(int id) const
 	{
 		return (m_iWeaponBits & (1ULL << id)) != 0;
@@ -1094,6 +1121,7 @@ public:
 	CHudMOTD	m_MOTD;
 	CHudErrorCollection	m_ErrorCollection;
 	CHudNightvision m_Nightvision;
+	CHudPistoltorch m_Pistoltorch;
 	CHudCaption		m_Caption;
 	CHudMonsterInfo		m_MonsterInfo;
 

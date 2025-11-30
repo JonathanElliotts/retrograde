@@ -79,6 +79,7 @@ public:
 	Vector GetGunPosition( void );
 	void Shoot( void );
 	void Shotgun( void );
+	void M4(void);
 	void PrescheduleThink( void );
 	void GibMonster( void );
 	virtual void SpeakSentence( void );
@@ -145,6 +146,7 @@ protected:
 	void SpawnHelper(const char* modelName, int health, int bloodColor = BLOOD_COLOR_RED);
 	void PrecacheHelper(const char* modelName);
 	virtual void PlayFirstBurstSounds();
+	virtual void Play556Sounds();
 	virtual void PlayReloadSound();
 	virtual void PlayGrenadeLaunchSound();
 	virtual void PlayShogtunSound();
@@ -168,6 +170,7 @@ public:
 
 	static constexpr const char* reloadSoundScript = "HGrunt.Reload";
 	static constexpr const char* burst9mmSoundScript = "HGrunt.9MM";
+	static constexpr const char* single556SoundScript = "HGrunt.556";
 	static constexpr const char* grenadeLaunchSoundScript = "HGrunt.GrenadeLaunch";
 	static constexpr const char* shotgunSoundScript = "HGrunt.Shotgun";
 

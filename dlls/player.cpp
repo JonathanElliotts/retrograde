@@ -131,6 +131,9 @@ TYPEDESCRIPTION	CBasePlayer::m_playerSaveData[] =
 #if FEATURE_NIGHTVISION
 	DEFINE_FIELD(CBasePlayer, m_fNVGisON, FIELD_BOOLEAN),
 #endif
+#if FEATURE_RETROGRADE_PISTOLTORCH
+	DEFINE_FIELD(CBasePlayer, m_fPistolTorchisON, FIELD_BOOLEAN),
+#endif
 #if FEATURE_ROPE
 	DEFINE_FIELD(CBasePlayer, m_pRope, FIELD_CLASSPTR),
 #endif
@@ -241,6 +244,10 @@ int gmsgParticleShooter = 0;
 int gmsgNightvision = 0;
 #endif
 
+#if FEATURE_RETROGRADE_PISTOLTORCH
+int gmsgPistolTorch = 0;
+#endif
+
 int gmsgMovementState = 0;
 
 int gmsgUseSound = 0;
@@ -345,6 +352,11 @@ void LinkUserMessages( void )
 #if FEATURE_NIGHTVISION
 	gmsgNightvision = REG_USER_MSG( "Nightvision", 1 );
 #endif
+
+#if FEATURE_RETROGRADE_PISTOLTORCH
+	gmsgPistolTorch = REG_USER_MSG( "Pistoltorch" , 1);
+#endif
+
 	gmsgMovementState = REG_USER_MSG( "MoveMode", 2 );
 	gmsgUseSound = REG_USER_MSG( "UseSound", 1 );
 
@@ -4085,6 +4097,12 @@ void CBasePlayer::SelectItem( const char *pstr )
 		m_pActiveItem->m_ForceSendAnimations = false;
 		m_pActiveItem->UpdateItemInfo();
 	}
+
+	#if FEATURE_RETROGRADE_PISTOLTORCH
+		if (!(m_pActiveItem->WeaponId() == WEAPON_GLOCK)) {
+			PistolTorchTurnOff(true);
+		}
+	#endif
 }
 
 void CBasePlayer::SelectLastItem( void )
@@ -4306,19 +4324,37 @@ CBaseEntity *FindEntityForward( CBaseEntity *pMe )
 
 void CBasePlayer::SuitLightTurnOn( void )
 {
-	if (HasFlashlight())
+#if FEATURE_RETROGRADE_PISTOLTORCH
+	if (HasPistolTorch())
 	{
-		FlashlightTurnOn();
+	
+		ALERT(at_console, "HAS PISTOL TORCH");
+		PistolTorchTurnOn();
 	}
 	else if (HasNVG())
 	{
 		NVGTurnOn();
 	}
+#else
+	if (HasFlashlight())
+	{
+		FlashlightTurnOn();
+	}
+	else if (HasPistolTorch()) 
+	{
+		PistolTorchTurnOn();
+	}
+	else if (HasNVG())
+	{
+		NVGTurnOn();
+	}
+#endif
 }
 
 void CBasePlayer::SuitLightTurnOff( bool playOffSound )
 {
 	NVGTurnOff( playOffSound );
+	PistolTorchTurnOff(playOffSound);
 	FlashlightTurnOff( playOffSound );
 }
 
@@ -4356,7 +4392,8 @@ void CBasePlayer::FlashlightTurnOn()
 		EmitSoundScript(Player::flashlightOnSoundScript);
 		SetBits( pev->effects, EF_DIMLIGHT );
 
-		NVGTurnOff(false);
+		NVGTurnOff(false);		
+		PistolTorchTurnOff(false);
 		UpdateSuitLightBattery(true);
 	}
 }
@@ -4425,6 +4462,100 @@ void CBasePlayer::NVGTurnOff(bool playOffSound)
 		MESSAGE_END();
 
 		UpdateSuitLightBattery(false);
+	}
+}
+
+void CBasePlayer::PistolTorchToggle()
+{
+	if (PistolTorchIsOn())
+	{
+		PistolTorchTurnOff();
+	}
+	else
+	{
+		PistolTorchTurnOn();
+	}
+}
+
+void CBasePlayer::PistolTorchTurnOn()
+{
+
+	if (!HasPistolTorch() || !g_pGameRules->FAllowFlashlight())
+	{
+		return;
+	}
+
+	// Check if player has glock equiped.
+	ALERT(at_console, "Current item: %d\n", this->m_pActiveItem->WeaponId());
+
+	if (!this->HasWeaponBit(WEAPON_GLOCK)) {
+		return;
+
+	}
+
+	if (!(this->m_pActiveItem->WeaponId() == WEAPON_GLOCK)) {
+
+		ALERT(at_console, "Not holding a Glock \n");
+		
+		ForceSwitchToPistol();
+
+
+	}
+
+	if (!m_fPistolTorchisON)
+	{
+		const SoundScript* pistolOn = GetSoundScript(Player::pistoltorchOnSoundScript);
+		if (pistolOn && !pistolOn->waves.empty()) {
+			EmitSoundScript(pistolOn);
+		}
+
+		m_fPistolTorchisON = true;
+		MESSAGE_BEGIN(MSG_ONE, gmsgPistolTorch, NULL, pev);
+			WRITE_BYTE( 1 );
+		MESSAGE_END();
+
+		FlashlightTurnOff(false);
+		UpdateSuitLightBattery(true);
+
+		SetBits(pev->effects, EF_DIMLIGHT);
+	}
+}
+
+void CBasePlayer::PistolTorchTurnOff(bool playOffSound)
+{
+	if (m_fPistolTorchisON)
+	{
+		if (playOffSound)
+		{
+			const SoundScript* pistoltorchOff = GetSoundScript(Player::pistoltorchOffSoundScript);
+			if (pistoltorchOff && !pistoltorchOff->waves.empty())
+				EmitSoundScript(pistoltorchOff);
+		}
+
+		m_fPistolTorchisON = false;
+		MESSAGE_BEGIN(MSG_ONE, gmsgPistolTorch, NULL, pev);
+			WRITE_BYTE(0);
+		MESSAGE_END();
+
+		ClearBits(pev->effects, EF_DIMLIGHT);
+
+		UpdateSuitLightBattery(false);
+	}
+}
+
+void CBasePlayer::ForceSwitchToPistol()
+{
+	CBasePlayerWeapon* pItem = NULL;
+
+	for (int i = 0; i < MAX_WEAPONS; i++)
+	{
+		if (m_rgpPlayerWeapons[i] && m_rgpPlayerWeapons[i]->WeaponId() == WEAPON_GLOCK) {
+			pItem = m_rgpPlayerWeapons[i];
+		}
+	}
+
+	if (pItem) {
+		SwitchWeapon(pItem);
 	}
 }
 
@@ -4499,7 +4630,7 @@ void CBasePlayer::ImpulseCommands()
 		break;
 	case 100:
 		// temporary flashlight for level designers
-		if (HasNVG() && HasFlashlight()) // if player has both, this command effects flashlight
+		if ((HasPistolTorch() || HasNVG()) && HasFlashlight()) // if player has both, this command effects flashlight
 		{
 			if( FlashlightIsOn() )
 				FlashlightTurnOff();
@@ -4508,10 +4639,12 @@ void CBasePlayer::ImpulseCommands()
 		}
 		else
 		{
-			if( SuitLightIsOn() )
+			if (SuitLightIsOn()) {
 				SuitLightTurnOff();
-			else
+			}
+			else {
 				SuitLightTurnOn();
+			}				
 		}
 		break;
 	case 201:
@@ -4572,6 +4705,9 @@ void CBasePlayer::CheatImpulseCommands( int iImpulse )
 		gEvilImpulse101 = true;
 		GiveNamedItem( "item_suit", SF_ITEM_NOFALL );
 		SetDefaultLight();
+#if FEATURE_RETROGRADE_PISTOLTORCH
+		GiveNamedItem("item_pistoltorch");
+#endif		
 		GiveNamedItem( "item_battery", SF_ITEM_NOFALL );
 		GiveNamedItem( "weapon_crowbar" );
 		GiveNamedItem( "weapon_9mmhandgun" );
@@ -4992,6 +5128,9 @@ Called every frame by the player PostThink
 */
 void CBasePlayer::ItemPostFrame()
 {
+	if (m_pActiveItem)
+		m_pActiveItem->ItemPostFrame_Always();
+
 	// check if the player is using a tank
 	if( m_pTank != 0 )
 		return;
@@ -5142,11 +5281,19 @@ void CBasePlayer::UpdateClientData( void )
 			WRITE_BYTE( m_iFlashBattery );
 		MESSAGE_END();
 
+		if (HasPistolTorch())
+		{
+			// Send Nightvision Off message.
+			MESSAGE_BEGIN( MSG_ONE, gmsgPistolTorch, NULL, pev );
+			WRITE_BYTE( PistolTorchIsOn() ? 1 : 0 );
+			MESSAGE_END();
+		}
+
 		if (HasNVG())
 		{
 			// Send Nightvision Off message.
-			MESSAGE_BEGIN( MSG_ONE, gmsgNightvision, NULL, pev );
-				WRITE_BYTE( NVGIsOn() ? 1 : 0 );
+			MESSAGE_BEGIN(MSG_ONE, gmsgNightvision, NULL, pev);
+			WRITE_BYTE(NVGIsOn() ? 1 : 0);
 			MESSAGE_END();
 		}
 
@@ -6110,8 +6257,9 @@ CBasePlayerWeapon* CBasePlayer::GetWeaponByName(const char *pszItemName)
 //=========================================================
 bool CBasePlayer::SwitchWeapon(CBasePlayerWeapon *pWeapon )
 {
-	if( !pWeapon->CanDeploy() )
+	if( !pWeapon->CanDeploy() && !(pWeapon-> WeaponId() == WEAPON_GLOCK))
 	{
+		ALERT(at_console, "CANNOT DEPLOY");
 		return false;
 	}
 	
@@ -6179,6 +6327,7 @@ CBasePlayerWeapon* CBasePlayer::WeaponById(int id)
 void CBasePlayer::SetFlashlightOnly()
 {
 	RemoveNVG();
+	RemovePistolTorch();
 	SetFlashlight();
 }
 
@@ -6191,6 +6340,7 @@ void CBasePlayer::RemoveFlashlight()
 void CBasePlayer::SetNVGOnly()
 {
 	RemoveFlashlight();
+	RemovePistolTorch();
 	SetNVG();
 }
 
@@ -6200,9 +6350,23 @@ void CBasePlayer::RemoveNVG()
 	m_iItemsBits &= ~(PLAYER_ITEM_NIGHTVISION);
 }
 
+void CBasePlayer::SetPistolTorchOnly()
+{
+	RemoveFlashlight();
+	RemoveNVG();
+	SetPistolTorch();
+}
+
+void CBasePlayer::RemovePistolTorch()
+{
+	PistolTorchTurnOff(false);
+	m_iItemsBits &= ~(PLAYER_ITEM_PISTOLTORCH);
+}
+
 void CBasePlayer::RemoveSuitLight() {
 	RemoveFlashlight();
 	RemoveNVG();
+	RemovePistolTorch();
 }
 
 void CBasePlayer::SetSuitAndDefaultLight()
@@ -6216,10 +6380,10 @@ void CBasePlayer::SetDefaultLight()
 	switch (g_modFeatures.suit_light) {
 	case ModFeatures::SUIT_LIGHT_FLASHLIGHT:
 		SetFlashlight();
-		break;
+		break;	
 	case ModFeatures::SUIT_LIGHT_NVG:
 		SetNVG();
-		break;
+		break;	
 	default:
 		break;
 	}
@@ -6823,7 +6987,8 @@ enum
 	PLAYER_HAS_FLASHLIGHT = 1,
 	PLAYER_HAS_NVG = 2,
 	PLAYER_HAS_ANYLIGHT = 3,
-	PLAYER_HAS_LONGJUMP = 4
+	PLAYER_HAS_LONGJUMP = 4,
+	PLAYER_HAS_PISTOLTORCH = 5
 };
 
 class CPlayerHasItem : public CPlayerHasThing
@@ -6852,12 +7017,14 @@ private:
 			return pPlayer->HasSuit();
 		case PLAYER_HAS_FLASHLIGHT:
 			return pPlayer->HasFlashlight();
+		case PLAYER_HAS_PISTOLTORCH:
+			return pPlayer->HasPistolTorch();
 		case PLAYER_HAS_NVG:
 			return pPlayer->HasNVG();
 		case PLAYER_HAS_ANYLIGHT:
 			return pPlayer->HasSuitLight();
 		case PLAYER_HAS_LONGJUMP:
-			return pPlayer->m_fLongJump;
+			return pPlayer->m_fLongJump;		
 		default:
 			return false;
 		}
@@ -7128,6 +7295,7 @@ public:
 		if (pPlayer && !FStringNull(pev->netname))
 		{
 			pPlayer->SelectItem(STRING(pev->netname));
+			ALERT(at_console, "PLAYER DEPLOYED WEAPON\n");
 		}
 	}
 };
@@ -7535,6 +7703,7 @@ public:
 		{
 			m_flashlightStashed = pPlayer->HasFlashlight();
 			m_nvgStashed = pPlayer->HasNVG();
+			m_pistoltorchStashed = pPlayer->HasPistolTorch();
 			if (m_lightPolicy == PLAYER_STASH_STASH)
 			{
 				pPlayer->RemoveSuitLight();
@@ -7617,11 +7786,16 @@ public:
 				pPlayer->SetFlashlight();
 				m_flashlightStashed = false;
 			}
+			if (m_pistoltorchStashed)
+			{
+				pPlayer->SetPistolTorch();
+				m_pistoltorchStashed = false;
+			}
 			if (m_nvgStashed)
 			{
 				pPlayer->SetNVG();
 				m_nvgStashed = false;
-			}
+			}			
 		}
 
 		if (m_longjumpPolicy > 0)
@@ -7691,6 +7865,7 @@ private:
 	short m_lightPolicy;
 	bool m_flashlightStashed;
 	bool m_nvgStashed;
+	bool m_pistoltorchStashed;
 
 	short m_longjumpPolicy;
 	bool m_longjumpStashed;
@@ -7714,6 +7889,7 @@ TYPEDESCRIPTION	CPlayerStash::m_SaveData[] =
 	DEFINE_FIELD(CPlayerStash, m_lightPolicy, FIELD_SHORT),
 	DEFINE_FIELD(CPlayerStash, m_flashlightStashed, FIELD_BOOLEAN),
 	DEFINE_FIELD(CPlayerStash, m_nvgStashed, FIELD_BOOLEAN),
+	DEFINE_FIELD(CPlayerStash, m_pistoltorchStashed, FIELD_BOOLEAN),
 	DEFINE_FIELD(CPlayerStash, m_longjumpPolicy, FIELD_SHORT),
 	DEFINE_FIELD(CPlayerStash, m_longjumpStashed, FIELD_BOOLEAN),
 	DEFINE_FIELD(CPlayerStash, m_inventoryPolicy, FIELD_SHORT),

@@ -112,6 +112,8 @@ cvar_t	v_ipitch_level		= {"v_ipitch_level", "0.3", 0, 0.3};
 
 float	v_idlescale;  // used by TFC for concussion grenade effect
 
+TEMPENTITY* dotEntityView;
+
 //=============================================================================
 /*
 void V_NormalizeAngles( float *angles )
@@ -173,6 +175,9 @@ void V_InterpolateAngles( float *start, float *end, float *output, float frac )
 // Quakeworld bob code, this fixes jitters in the mutliplayer since the clock (pparams->time) isn't quite linear
 float V_CalcBob( struct ref_params_s *pparams )
 {
+
+	return 0;
+
 	static double bobtime;
 	static float bob;
 	float cycle;
@@ -278,6 +283,9 @@ V_CalcGunAngle
 */
 void V_CalcGunAngle( struct ref_params_s *pparams )
 {	
+
+	g_cameraAngles = pparams->viewangles;
+
 	cl_entity_t *viewent;
 
 	viewent = gEngfuncs.GetViewModel();
@@ -422,8 +430,19 @@ V_CalcRefdef
 
 ==================
 */
+
+Vector g_cameraPos;
+Vector g_cameraAngles;
+Vector g_viewModelAttachments[4];
+
 void V_CalcNormalRefdef( struct ref_params_s *pparams )
 {
+
+	Vector g_lastViewModelAngles = pparams->viewangles;
+
+	Vector tCameraPost = pparams->vieworg;
+	VectorAdd(tCameraPost, pparams->viewheight, tCameraPost);
+
 	cl_entity_t *ent, *view;
 	int i;
 	Vector angles;
@@ -794,7 +813,105 @@ void V_CalcNormalRefdef( struct ref_params_s *pparams )
 	lasttime = pparams->time;
 
 	v_origin = pparams->vieworg;
+
+	g_cameraPos = pparams->vieworg;
+	g_cameraAngles = pparams->viewangles;
+
+	if (view && view->attachment)
+	{
+		if(view->attachment[0])
+			g_viewModelAttachments[0] = view->attachment[0];
+
+		if (view->attachment[1])
+			g_viewModelAttachments[1] = view->attachment[1];
+		
+		if (view->attachment[2])
+			g_viewModelAttachments[2] = view->attachment[2];
+
+		if (view->attachment[3])
+			g_viewModelAttachments[3] = view->attachment[3];
+	}
+
+
+
+	/* CODE NO JUDGIES */
+	if (!dotEntityView) {
+
+		return;
+
+		model_t* model = const_cast<model_t*>(gEngfuncs.GetSpritePointer(gEngfuncs.pfnSPR_Load("sprites/glow02.spr")));
+
+		dotEntityView = gEngfuncs.pEfxAPI->CL_TempEntAlloc(Vector(0,0,0), model);
+
+		if (dotEntityView) {
+
+			dotEntityView->entity.curstate.rendermode = kRenderGlow;
+			dotEntityView->entity.curstate.renderfx = kRenderNormal;
+			dotEntityView->entity.curstate.renderamt = 35;
+			dotEntityView->entity.curstate.rendercolor.r = 0;
+			dotEntityView->entity.curstate.rendercolor.g = 255;
+			dotEntityView->entity.curstate.rendercolor.b = 0;
+			dotEntityView->entity.curstate.scale = 0.6f;
+			dotEntityView->die = gEngfuncs.GetClientTime() + 9999.0f;
+			dotEntityView->entity.curstate.movetype = MOVETYPE_NONE;
+			dotEntityView->entity.curstate.solid = SOLID_NOT;
+			dotEntityView->entity.curstate.effects &= ~EF_NODRAW;
+			dotEntityView->entity.curstate.effects &= ~FTENT_FADEOUT;
+			dotEntityView->entity.curstate.eflags |= EF_NOINTERP;
+			dotEntityView->flags = FTENT_PLYRATTACHMENT;
+			dotEntityView->clientIndex = gEngfuncs.GetLocalPlayer()->index;
+		}
+	}
+
+	if (dotEntityView) {
+		/*
+		Vector animationPosB = Vector(0, 0, 0);
+		
+		// Get attachment delta in world space
+		Vector animationanimationPosBPos;
+
+		VectorSubtract(g_viewModelAttachments[1], g_viewModelAttachments[3], animationPosB);
+		*/
+
+
+		Vector os_forward, os_right, os_up;
+		AngleVectors(g_cameraAngles, os_forward, os_right, os_up);
+		Vector cvarOffset = Vector(0, 0, 0);
+		VectorMA(cvarOffset,0, os_right, cvarOffset);
+		VectorMA(cvarOffset, 0, os_forward, cvarOffset);
+		VectorMA(cvarOffset, 0, os_up, cvarOffset);
+
+		Vector delta;
+		VectorSubtract(g_viewModelAttachments[1], g_viewModelAttachments[3], delta);
+
+		// STEP 1: Undo rotation using angles that were used to compute attachments
+		Vector oldForward, oldRight, oldUp;
+		AngleVectors(g_lastViewModelAngles, oldForward, oldRight, oldUp);
+
+		Vector localDelta;
+		localDelta.x = DotProduct(delta, oldForward);
+		localDelta.y = DotProduct(delta, oldRight);
+		localDelta.z = DotProduct(delta, oldUp);
+
+		// STEP 2: Rotate into new camera orientation
+		Vector forward, right, up;
+		AngleVectors(g_cameraAngles, forward, right, up);
+
+		Vector rotated;
+		rotated = forward * localDelta.x + right * localDelta.y + up * localDelta.z;
+
+
+		dotEntityView->tentOffset = rotated;// +cvarOffset;
+
+		gEngfuncs.Con_Printf("dotEntityView - Origin: (%.2f, %.2f, %.2f), Offset: (%.2f, %.2f, %.2f).\n", dotEntityView->entity.origin.x, dotEntityView->entity.origin.y, dotEntityView->entity.origin.z, dotEntityView->tentOffset.x, dotEntityView->tentOffset.y, dotEntityView->tentOffset.z);
+	}
+	else {
+		gEngfuncs.Con_Printf("dotEntityView - GONE!");
+	}
+
 }
+
+
 
 void V_SmoothInterpolateAngles( float * startAngle, float * endAngle, float * finalAngle, float degreesPerSec )
 {

@@ -90,7 +90,7 @@ void DeactivateSatchels( CBasePlayer *pOwner );
 //#define CROWBAR_MAX_CLIP		WEAPON_NOCLIP
 #define GLOCK_MAX_CLIP			17
 #define PYTHON_MAX_CLIP			6
-#define MP5_MAX_CLIP			50
+#define MP5_MAX_CLIP			30
 #define SHOTGUN_MAX_CLIP		8
 #define CROSSBOW_MAX_CLIP		5
 #define RPG_MAX_CLIP			1
@@ -102,7 +102,7 @@ void DeactivateSatchels( CBasePlayer *pOwner );
 #define TRIPMINE_MAX_CLIP		WEAPON_NOCLIP
 #define SNARK_MAX_CLIP			WEAPON_NOCLIP
 #define EAGLE_MAX_CLIP			7
-#define M249_MAX_CLIP			50
+#define M249_MAX_CLIP			100
 #define SNIPERRIFLE_MAX_CLIP	5
 #define SHOCKRIFLE_MAX_CLIP		WEAPON_NOCLIP
 #define SPORELAUNCHER_MAX_CLIP		5
@@ -114,7 +114,7 @@ void DeactivateSatchels( CBasePlayer *pOwner );
 #if FEATURE_OPFOR_SPECIFIC
 #define MP5_DEFAULT_GIVE			50
 #else
-#define MP5_DEFAULT_GIVE			25
+#define MP5_DEFAULT_GIVE			MP5_MAX_CLIP // default: 25
 #endif
 #define MP5_DEFAULT_GIVE_MP			MP5_MAX_CLIP
 #define MP5_M203_DEFAULT_GIVE		0
@@ -130,7 +130,7 @@ void DeactivateSatchels( CBasePlayer *pOwner );
 #define HIVEHAND_DEFAULT_GIVE		8
 #define EAGLE_DEFAULT_GIVE			7
 #define PENGUIN_DEFAULT_GIVE		3
-#define M249_DEFAULT_GIVE			50
+#define M249_DEFAULT_GIVE			100
 #define SNIPERRIFLE_DEFAULT_GIVE		5
 #define DISPLACER_DEFAULT_GIVE		40
 #define SHOCKRIFLE_DEFAULT_GIVE		10
@@ -302,6 +302,8 @@ public:
 	void PrecachePModel(const char* name);
 
 	virtual void ItemPostFrame( void );	// called each frame by the player PostThink
+	virtual void ItemPostFrame_Always(void); // called even if the post frame locks.
+
 	// called by CBasePlayerWeapons ItemPostFrame()
 	virtual void PrimaryAttack( void ) { return; }				// do "+ATTACK"
 	virtual void SecondaryAttack( void ) { return; }			// do "+ATTACK2"
@@ -427,6 +429,21 @@ bool bIsMultiplayer ( void );
 void LoadVModel ( const char *szViewModel, CBasePlayer *m_pPlayer );
 #endif
 
+class CGlockLight : public CBaseEntity
+{
+public:
+	void Spawn(void);
+	void Precache(void);
+
+	int	ObjectCaps(void) { return FCAP_DONT_SAVE; }
+
+	void Suspend(float flSuspendTime);
+	void EXPORT Revive(void);
+	KilledResult Killed(entvars_t* pevInflictor, entvars_t* pevAttacker, int iGib) override;
+
+	static CGlockLight* CreateSpot(edict_t* pOwner = 0);
+};
+
 class CGlock : public CBasePlayerWeapon
 {
 public:
@@ -438,13 +455,24 @@ public:
 
 	void PrimaryAttack( void );
 	void SecondaryAttack( void );
-	void GlockFire( float flSpread, float flCycleTime, bool fUseAutoAim );
+	void GlockFire( float flSpread, float flCycleTime, bool fUseAutoAim, bool fUseFlashlight );
 	bool Deploy() override;
+	void Holster();
 	void Reload( void );
 	void WeaponIdle( void );
 
+	void ItemPostFrame_Always(void);
+	//void Think(void);
+
+	CGlockLight* m_pSpot;
+	int m_fSpotActive;
+	void UpdateSpot(void);
+
+
 	const char* MyWModel() override { return "models/w_9mmhandgun.mdl"; }
 	int DefaultWeight() override { return GLOCK_WEIGHT; }
+
+
 private:
 	int m_iShell;
 
@@ -1083,11 +1111,15 @@ public:
 	bool AddToPlayer(CBasePlayer *pPlayer) override;
 
 	void PrimaryAttack(void);
+	void SecondaryAttack(void);
+
 	bool Deploy() override;
 	void Holster();
 	void Reload(void);
 	void ItemPostFrame();
 	void WeaponIdle(void);
+
+	void Shoot(float kickXL = -1.0f, float kickXH = 1.0f, float kickYL = -2.0f, float kickYH = 2.0f, Vector spread = VECTOR_CONE_3DEGREES);
 
 	int m_iShell;
 	int m_iLink;

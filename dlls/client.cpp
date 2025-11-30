@@ -539,7 +539,20 @@ void ClientCommand( edict_t *pEntity )
 	entvars_t *pev = &pEntity->v;
 	CBasePlayer* pPlayer = GetClassPtr( (CBasePlayer *)pev );
 
-	if( FStrEq( pcmd, "say" ) )
+	if (FStrEq(pcmd, "glock_attach")) {
+		
+		float x = atof(CMD_ARGV(1));
+		float y = atof(CMD_ARGV(2));
+		float z = atof(CMD_ARGV(3));
+
+		Vector attachPos(x, y, z);
+
+		pPlayer->pistolTorchPos = attachPos;
+
+		ALERT(at_console, "Glock attachment position: %.2f %.2f %.2f\n", attachPos.x, attachPos.y, attachPos.z);
+
+	}
+	else if( FStrEq( pcmd, "say" ) )
 	{
 		Host_Say( pEntity, 0 );
 	}
@@ -754,6 +767,10 @@ void ClientCommand( edict_t *pEntity )
 	else if( FStrEq( pcmd, "nightvision" ) )
 	{
 		pPlayer->NVGToggle();
+	}
+	else if ( FStrEq( pcmd, "pistoltorch")) 
+	{ 
+		pPlayer->PistolTorchToggle();
 	}
 	else if( FStrEq( pcmd, "spectate" ) ) // clients wants to become a spectator
 	{
@@ -1180,6 +1197,9 @@ void ClientPrecache( void )
 	pWorld->RegisterAndPrecacheSoundScript(Player::flashlightOffSoundScript);
 	pWorld->RegisterAndPrecacheSoundScript(Player::nvgOnSoundScript);
 	pWorld->RegisterAndPrecacheSoundScript(Player::nvgOffSoundScript);
+
+	pWorld->RegisterAndPrecacheSoundScript(Player::pistoltorchOnSoundScript);
+	pWorld->RegisterAndPrecacheSoundScript(Player::pistoltorchOffSoundScript);
 
 	// player gib sounds
 	pWorld->RegisterAndPrecacheSoundScript(Player::fallBodySplatSoundScript);

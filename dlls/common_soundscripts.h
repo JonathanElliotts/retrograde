@@ -21,6 +21,7 @@ extern const NamedSoundScript attackMissSoundScript;
 
 extern const NamedSoundScript reloadSoundScript;
 extern const NamedSoundScript single9mmSoundScript;
+extern const NamedSoundScript single556SoundScript;
 extern const NamedSoundScript burst9mmSoundScript;
 extern const NamedSoundScript grenadeLaunchSoundScript;
 extern const NamedSoundScript shotgunSoundScript;
@@ -64,6 +65,8 @@ extern const NamedSoundScript flashlightOnSoundScript;
 extern const NamedSoundScript flashlightOffSoundScript;
 extern const NamedSoundScript nvgOnSoundScript;
 extern const NamedSoundScript nvgOffSoundScript;
+extern const NamedSoundScript pistoltorchOnSoundScript;
+extern const NamedSoundScript pistoltorchOffSoundScript;
 extern const NamedSoundScript deathSoundScript;
 extern const NamedSoundScript deathUnderwaterSoundScript;
 }

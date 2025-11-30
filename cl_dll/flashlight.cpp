@@ -111,6 +111,7 @@ int CHudFlashlight::Draw( float flTime )
 		}
 	}
 	bottomCoordinate = 0;
+
 	if( !show )
 		return 1;
 
@@ -122,11 +123,12 @@ int CHudFlashlight::Draw( float flTime )
 
 	bool hasFlashlight = gHUD.HasFlashlight();
 	bool hasNightVision = gHUD.HasNVG();
-	if (!hasFlashlight && !hasNightVision)
+	bool hasPistolTorch = gHUD.HasPistolTorch();
+	if (!hasFlashlight && !hasNightVision && !hasPistolTorch)
 		return 1;
 
 	const bool nvgIsOn = gHUD.m_Nightvision.IsOn();
-	const bool shouldDrawNvg = nvgIsOn || (!hasFlashlight && hasNightVision);
+	const bool shouldDrawNvg = nvgIsOn || (!hasFlashlight && !hasPistolTorch && hasNightVision);
 
 	if( m_fOn )
 		a = 225;

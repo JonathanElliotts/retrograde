@@ -103,7 +103,29 @@ void CM249::Holster()
 	CBasePlayerWeapon::Holster();
 }
 
-void CM249::PrimaryAttack()
+void CM249::SecondaryAttack() {
+	Shoot(-1.0f, 1.0f, 2.0f, 2.0f, VECTOR_CONE_7DEGREES);
+
+	m_flNextSecondaryAttack = m_flNextPrimaryAttack = GetNextAttackDelay(0.067); // default 0.067
+
+	if (m_flNextPrimaryAttack < UTIL_WeaponTimeBase())
+		m_flNextSecondaryAttack = m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 0.1;
+
+	m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 0.2f;
+}
+
+void CM249::PrimaryAttack() {
+	Shoot(-0.8f, 0.8f, 1.5f, 1.5f, VECTOR_CONE_5DEGREES);
+
+	m_flNextSecondaryAttack = m_flNextPrimaryAttack = GetNextAttackDelay(0.115); // default 0.067
+
+	if (m_flNextPrimaryAttack < UTIL_WeaponTimeBase())
+		m_flNextSecondaryAttack = m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 0.1;
+
+	m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 0.2f;
+}
+
+void CM249::Shoot(float kickXL, float kickXH, float kickYL, float kickYH, Vector spread)
 {
 	// don't fire underwater
 	if (m_pPlayer->pev->waterlevel == WL_Eyes)
@@ -120,8 +142,13 @@ void CM249::PrimaryAttack()
 		return;
 	}
 
+	/*
 	m_pPlayer->pev->punchangle.x = RANDOM_FLOAT( -1.0f, 1.0f );
 	m_pPlayer->pev->punchangle.y = RANDOM_FLOAT( -2.0f, 2.0f );
+	*/
+
+	m_pPlayer->pev->punchangle.x = RANDOM_FLOAT( kickXL, kickXH );
+	m_pPlayer->pev->punchangle.y = RANDOM_FLOAT( kickYL, kickXH );
 
 	m_pPlayer->m_iWeaponVolume = NORMAL_GUN_VOLUME;
 	m_pPlayer->m_iWeaponFlash = NORMAL_GUN_FLASH;
@@ -138,7 +165,7 @@ void CM249::PrimaryAttack()
 	Vector vecAiming = m_pPlayer->GetAutoaimVector(AUTOAIM_5DEGREES);
 
 	// optimized multiplayer. Widened to make it easier to hit a moving player
-	const Vector vecSpread = bIsMultiplayer() ? VECTOR_CONE_6DEGREES : VECTOR_CONE_3DEGREES;
+	const Vector vecSpread = bIsMultiplayer() ? VECTOR_CONE_6DEGREES : spread;
 	Vector vecDir = m_pPlayer->FireBulletsPlayer(1, vecSrc, vecAiming, vecSpread, 8192, BULLET_PLAYER_556, 2, 0, m_pPlayer->pev, m_pPlayer->random_seed);
 
 	int flags;
@@ -189,13 +216,16 @@ void CM249::PrimaryAttack()
 #endif
 
 	CheckOutOfAmmo();
-
-	m_flNextPrimaryAttack = GetNextAttackDelay(0.067);
+	
+	/*
+	m_flNextSecondaryAttack = m_flNextPrimaryAttack = GetNextAttackDelay(0.085); // default 0.067
 
 	if (m_flNextPrimaryAttack < UTIL_WeaponTimeBase())
-		m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 0.1;
+		m_flNextSecondaryAttack = m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 0.1;
 
 	m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 0.2f;
+	*/
+
 }
 
 

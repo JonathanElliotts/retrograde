@@ -771,6 +771,7 @@ void CHud::Init( void )
 	m_TextMessage.Init();
 	m_StatusIcons.Init();
 	m_Nightvision.Init();
+	m_Pistoltorch.Init();
 #if USE_VGUI
 	GetClientVoiceMgr()->Init(&g_VoiceStatusHelper, (vgui::Panel**)&gViewPort);
 #endif
@@ -1316,6 +1317,7 @@ void CHud::VidInit( void )
 	m_Scoreboard.VidInit();
 	m_ErrorCollection.VidInit();
 	m_Nightvision.VidInit();
+	m_Pistoltorch.VidInit();
 
 	m_Caption.VidInit();
 	m_MonsterInfo.VidInit();

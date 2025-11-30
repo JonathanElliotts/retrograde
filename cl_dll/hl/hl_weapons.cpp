@@ -634,6 +634,8 @@ void HUD_WeaponsPostThink( local_state_s *from, local_state_s *to, usercmd_t *cm
 		}
 	}
 
+	pWeapon->ItemPostFrame_Always();
+
 	// Assume that we are not going to switch weapons
 	to->client.m_iId = from->client.m_iId;
 

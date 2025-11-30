@@ -31,6 +31,7 @@ struct ModFeatures
 		SUIT_LIGHT_NOTHING,
 		SUIT_LIGHT_FLASHLIGHT,
 		SUIT_LIGHT_NVG,
+		SUIT_LIGHT_PISTOLTORCH
 	};
 
 	typedef char StringBuf[64];

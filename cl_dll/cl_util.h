@@ -178,3 +178,7 @@ bool HUD_MessageBox( const char *msg );
 bool IsXashFWGS();
 void ShutdownInput( void );
 #endif
+
+extern Vector g_cameraPos;
+extern Vector g_cameraAngles;
+extern Vector g_viewModelAttachments[4];

@@ -48,6 +48,7 @@ int CHud::MsgFunc_ResetHUD( const char *pszName, int iSize, void *pbuf )
 		pList = pList->pNext;
 	}
 	m_Nightvision.Reset();
+	m_Pistoltorch.Reset();
 
 	m_iWeaponBits = 0ULL;
 	m_iItemBits = 0;

@@ -62,6 +62,7 @@ struct MapConfig
 		SUIT_LIGHT_DEFAULT = 0,
 		SUIT_LIGHT_FLASHLIGHT,
 		SUIT_LIGHT_NVG,
+		SUIT_LIGHT_PISTOLTORCH
 	};
 	int suit_light;
 
