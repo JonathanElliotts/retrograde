@@ -92,4 +92,39 @@ void CTargetShowVGUIKeypad::CheckCode(const char* szCode, CBasePlayer* pPlayer)
 	}
 }
 
+//----------------------------------------------
+// Entity to show VGUI Text
+//----------------------------------------------
+
+LINK_ENTITY_TO_CLASS(target_showvgui_text, CTargetShowVGUIText);
+
+void CTargetShowVGUIText::KeyValue(KeyValueData* pkvd) {
+
+	if (FStrEq(pkvd->szKeyName, "message_id"))
+	{
+		m_messageId = ALLOC_STRING(pkvd->szValue);
+		pkvd->fHandled = true;
+	}
+	else
+		CPointEntity::KeyValue(pkvd);
+}
+
+extern int gmsgVGUIText;
+
+void CTargetShowVGUIText::Use(CBaseEntity* pActivator, CBaseEntity* pOther, USE_TYPE useType, float value)
+{
+	if (!pActivator || !pActivator->IsPlayer())
+		return;
+
+	if (FStringNull(m_messageId) || !STRING(m_messageId)[0])
+	{
+		ALERT(at_console, "target_showvgui_text \"%s\": message_id is not set\n", STRING(pev->targetname));
+		return;
+	}
+
+	MESSAGE_BEGIN(MSG_ONE, gmsgVGUIText, NULL, pActivator->pev);
+		WRITE_STRING(STRING(m_messageId));
+	MESSAGE_END();
+}
+
 

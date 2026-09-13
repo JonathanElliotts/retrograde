@@ -29,6 +29,11 @@ if(NOT ${CMAKE_VERSION} VERSION_LESS "3.15.0")
 	cmake_policy(SET CMP0091 NEW)
 endif()
 
+# Make the INSTALL project build automatically as part of a normal
+# "Build Solution" in Visual Studio, so the compiled dlls are always
+# copied to CMAKE_INSTALL_PREFIX/GAMEDIR without a manual step.
+set(CMAKE_VS_INCLUDE_INSTALL_TO_DEFAULT_BUILD 1)
+
 # Install custom module path
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake/")
 

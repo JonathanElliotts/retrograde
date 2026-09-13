@@ -476,6 +476,15 @@ int __MsgFunc_VGUIKeypad(const char* pszName, int iSize, void* pbuf)
 	return 0;
 }
 
+int __MsgFunc_VGUIText(const char* pszName, int iSize, void* pbuf)
+{
+#if USE_VGUI
+	if (gViewPort)
+		return gViewPort->MsgFunc_VGUIText(pszName, iSize, pbuf);
+#endif
+	return 0;
+}
+
 int __MsgFunc_MOTD(const char *pszName, int iSize, void *pbuf)
 {
 	bool finished = gHUD.m_MOTD.HandleMOTDMessage(pszName, iSize, pbuf);
@@ -651,6 +660,7 @@ void CHud::Init( void )
 	// VGUI Menus
 	HOOK_MESSAGE( VGUIMenu );
 	HOOK_MESSAGE( VGUIKeypad );
+	HOOK_MESSAGE( VGUIText );
 
 	HOOK_MESSAGE( PlayMP3 );
 	HOOK_MESSAGE( ObjectHint );

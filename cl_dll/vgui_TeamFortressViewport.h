@@ -50,6 +50,7 @@
 #define MENU_LIGHTSOUTMENU          60
 #define MENU_KEYPADMENU				61
 #define MENU_WAVELENGMENU			62
+#define MENU_SHOWTEXT				63
 
 using namespace vgui;
 
@@ -571,6 +572,8 @@ private:
 	char		m_passTarget[64];
 	char		m_passPass[64]; // Retrograde
 
+	char		m_szPendingTextMessageId[64]; // Retrograde
+
 	// helper function to update the player menu entries
 	void UpdatePlayerMenu(int menuIndex);
 
@@ -609,6 +612,7 @@ public:
 	void HideTopMenu( void );
 
 	CMenuPanel* CreateTextWindow( int iTextToShow );
+	CMenuPanel* CreateShowTextWindow( void );
 
 	CCommandMenu *CreateSubMenu( CommandButton *pButton, CCommandMenu *pParentMenu, int iYOffset, int iXOffset = 0 );
 
@@ -629,6 +633,7 @@ public:
 	int MsgFunc_Detpack(const char *pszName, int iSize, void *pbuf );
 	int MsgFunc_VGUIMenu(const char *pszName, int iSize, void *pbuf );
 	int MsgFunc_VGUIKeypad(const char* pszName, int iSize, void* pbuf);
+	int MsgFunc_VGUIText(const char* pszName, int iSize, void* pbuf);
 	void ShowMOTD();
 	int MsgFunc_MOTD( const char *pszName, int iSize, void *pbuf );
 	int MsgFunc_BuildSt( const char *pszName, int iSize, void *pbuf );

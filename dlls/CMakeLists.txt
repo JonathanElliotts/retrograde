@@ -178,6 +178,7 @@ set (SVDLL_SOURCES
 	squeakgrenade.cpp
 	subs.cpp
 	talkmonster.cpp
+	target_showvgui.cpp
 	teamplay_gamerules.cpp
 	tempmonster.cpp
 	tentacle.cpp

@@ -33,4 +33,17 @@ public:
     void CheckCode(const char* szCode, CBasePlayer* pPlayer);
 };
 
+//----------------------------------------------
+// Entity to show a VGUI fullscreen text panel, looked up by string ID
+// from the client's per-map "<mapname>_text.json"
+//----------------------------------------------
+class CTargetShowVGUIText : public CPointEntity
+{
+public:
+    string_t m_messageId;
+
+    void Use(CBaseEntity* pActivator, CBaseEntity* pOther, USE_TYPE useType, float value) override;
+    void KeyValue(KeyValueData* pkvd);
+};
+
 #endif

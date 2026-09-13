@@ -51,6 +51,7 @@
 #include "vgui_TeamFortressViewport.h"
 #include "vgui_ScorePanel.h"
 #include "vgui_SpectatorPanel.h"
+#include "map_text_messages.h"
 
 #include "shake.h"
 #include "screenfade.h"
@@ -73,6 +74,7 @@ class CCommandMenu;
 
 void IN_ResetMouse( void );
 extern CMenuPanel *CMessageWindowPanel_Create( const char *szMOTD, const char *szTitle, int iShadeFullscreen, int iRemoveMe, int x, int y, int wide, int tall );
+extern CMenuPanel *CShowTextWindowPanel_Create( const char *szText, const char *szTitle, int x, int y, int wide, int tall );
 extern float *GetClientColor( int clientIndex );
 
 using namespace vgui;
@@ -1475,6 +1477,42 @@ CMenuPanel *TeamFortressViewport::CreateTextWindow( int iTextToShow )
 	return pMOTDPanel;
 }
 
+CMenuPanel* TeamFortressViewport::CreateShowTextWindow( void )
+{
+	if( !m_szPendingTextMessageId[0] )
+		return NULL;
+
+	const char *level = gEngfuncs.pfnGetLevelName();
+	if( !level )
+		return NULL;
+
+	char szMapName[64];
+	COM_FileBase( level, szMapName );
+
+	char szFileName[128];
+	safe_snprintf( szFileName, sizeof( szFileName ), "maps/%s_text.json", szMapName );
+
+	MapTextMessages mapTextMessages;
+	if( !mapTextMessages.ReadFromFile( szFileName ) )
+	{
+		gEngfuncs.Con_DPrintf( "target_showvgui_text: couldn't load or parse %s\n", szFileName );
+		return NULL;
+	}
+
+	gEngfuncs.Con_DPrintf( "target_showvgui_text: loaded %s\n", szFileName );
+
+	const MapTextMessage *message = mapTextMessages.GetMessage( m_szPendingTextMessageId );
+	if( !message )
+	{
+		gEngfuncs.Con_DPrintf( "target_showvgui_text: message id \"%s\" not found in %s\n", m_szPendingTextMessageId, szFileName );
+		return NULL;
+	}
+
+	CMenuPanel *pPanel = CShowTextWindowPanel_Create( message->text.c_str(), message->title.c_str(), 0, 0, ScreenWidth, ScreenHeight );
+	pPanel->setParent( this );
+	return pPanel;
+}
+
 //================================================================
 // VGUI Menus
 void TeamFortressViewport::ShowVGUIMenu( int iMenu )
@@ -1546,6 +1584,10 @@ void TeamFortressViewport::ShowVGUIMenu( int iMenu )
 
 	case MENU_WAVELENGMENU:
 		pNewMenu = ShowWavelengMenu();
+		break;
+
+	case MENU_SHOWTEXT:
+		pNewMenu = CreateShowTextWindow();
 		break;
 
 	default:
@@ -2177,6 +2219,14 @@ int TeamFortressViewport::MsgFunc_VGUIKeypad(const char* pszName, int iSize, voi
 	}
 
 	ShowVGUIMenu(iMenu);
+	return 1;
+}
+
+int TeamFortressViewport::MsgFunc_VGUIText( const char *pszName, int iSize, void *pbuf )
+{
+	BEGIN_READ( pbuf, iSize );
+	strncpyEnsureTermination( m_szPendingTextMessageId, READ_STRING() );
+	ShowVGUIMenu( MENU_SHOWTEXT );
 	return 1;
 }
 

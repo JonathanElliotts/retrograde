@@ -166,13 +166,19 @@ if (USE_VGUI)
 		vgui_ConsolePanel.cpp
 		vgui_ControlConfigPanel.cpp
 		vgui_CustomObjects.cpp
+		vgui_FirstMenu.cpp
+		vgui_keypad.cpp
+		vgui_lightsout.cpp
 		vgui_MOTDWindow.cpp
 		vgui_SchemeManager.cpp
 		vgui_ScorePanel.cpp
+		vgui_ShowTextWindow.cpp
 		vgui_TeamFortressViewport.cpp
 		vgui_SpectatorPanel.cpp
 		vgui_teammenu.cpp
+		vgui_WavelengMenu.cpp
 		voice_status.cpp
+		map_text_messages.cpp
 		../game_shared/vgui_checkbutton2.cpp
 		../game_shared/vgui_grid.cpp
 		../game_shared/vgui_helpers.cpp

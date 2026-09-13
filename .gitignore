@@ -30,6 +30,9 @@ CMakeFiles
 CMakeCache.txt
 Makefile
 
+# Claude Code project notes (local only, not for version control)
+.claude/
+
 # Android Studio/Gradle
 .gradle/
 .externalNativeBuild

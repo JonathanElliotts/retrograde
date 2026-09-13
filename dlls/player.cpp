@@ -261,8 +261,9 @@ int gmsgObjectHint = 0;
 int gmsgRain = 0;
 int gmsgSnow = 0;
 
-int gmsgVGUIMenu = 0; // VGUI Tutorial 
+int gmsgVGUIMenu = 0; // VGUI Tutorial
 int gmsgVGUIKeypad = 0;
+int gmsgVGUIText = 0;
 
 static CFollowingMonster* CanRecruit(CBaseEntity* pFriend, CBasePlayer* player)
 {
@@ -374,6 +375,7 @@ void LinkUserMessages( void )
 
 	gmsgVGUIMenu = REG_USER_MSG("VGUIMenu", 1); // VGUI Tutorial
 	gmsgVGUIKeypad = REG_USER_MSG("VGUIKeypad", -1); // VGUI Tutorial
+	gmsgVGUIText = REG_USER_MSG("VGUIText", -1); // variable size: one string (message id)
 }
 
 LINK_ENTITY_TO_CLASS( player, CBasePlayer )
