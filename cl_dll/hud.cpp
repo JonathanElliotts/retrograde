@@ -467,6 +467,15 @@ int __MsgFunc_VGUIMenu( const char *pszName, int iSize, void *pbuf )
 	return 0;
 }
 
+int __MsgFunc_VGUIKeypad(const char* pszName, int iSize, void* pbuf)
+{
+#if USE_VGUI
+	if (gViewPort)
+		return gViewPort->MsgFunc_VGUIKeypad(pszName, iSize, pbuf);
+#endif
+	return 0;
+}
+
 int __MsgFunc_MOTD(const char *pszName, int iSize, void *pbuf)
 {
 	bool finished = gHUD.m_MOTD.HandleMOTDMessage(pszName, iSize, pbuf);
@@ -641,6 +650,7 @@ void CHud::Init( void )
 
 	// VGUI Menus
 	HOOK_MESSAGE( VGUIMenu );
+	HOOK_MESSAGE( VGUIKeypad );
 
 	HOOK_MESSAGE( PlayMP3 );
 	HOOK_MESSAGE( ObjectHint );
@@ -798,6 +808,7 @@ void CHud::Init( void )
 		m_ErrorCollection.SetClientErrors(g_errorCollector.GetFullString());
 		g_errorCollector.Clear();
 	}
+
 }
 
 const char* strStartsWith(const char* str, const char* start)

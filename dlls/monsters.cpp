@@ -43,6 +43,8 @@
 
 #define MONSTER_CUT_CORNER_DIST		8 // 8 means the monster's bounding box is contained without the box of the node in WC
 
+#define MONSTER_ATTACKRANGE1_MAX 1280.0f // Maximum attackrange // Overrides 784.0f
+
 Vector VecBModelOrigin( entvars_t *pevBModel );
 
 // Global Savedata for monster
@@ -1018,8 +1020,8 @@ bool CBaseMonster::FBecomeProne( void )
 // CheckRangeAttack1
 //=========================================================
 bool CBaseMonster::CheckRangeAttack1( float flDot, float flDist )
-{
-	if( flDist > 64.0f && flDist <= 784.0f && flDot >= 0.5f )
+{	
+	if( flDist > 64.0f && flDist <= MONSTER_ATTACKRANGE1_MAX && flDot >= 0.5f )
 	{
 		return true;
 	}

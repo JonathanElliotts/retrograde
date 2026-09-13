@@ -43,7 +43,7 @@ project (HLSDK-FEATUREFUL)
 #--------------
 # USER DEFINES \
 ################\
-option(USE_VGUI "Enable VGUI1." OFF)
+option(USE_VGUI "Enable VGUI1." ON)
 option(USE_VOICEMGR "Enable VOICE MANAGER." OFF)
 option(BUILD_CLIENT "Build client dll" ON)
 option(BUILD_SERVER "Build server dll" ON)

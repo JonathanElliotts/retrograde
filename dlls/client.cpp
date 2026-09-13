@@ -43,6 +43,7 @@
 #include "game.h"
 #include "common_soundscripts.h"
 #include "tex_materials.h"
+#include "target_showvgui.h"
 
 extern DLL_GLOBAL ULONG		g_ulModelIndexPlayer;
 extern DLL_GLOBAL bool		g_fGameOver;
@@ -217,6 +218,7 @@ void ClientPutInServer( edict_t *pEntity )
 #include "voice_gamemgr.h"
 extern CVoiceGameMgr g_VoiceGameMgr;
 #endif
+
 
 //-----------------------------------------------------------------------------
 // Purpose: determine if a uchar32 represents a valid Unicode code point
@@ -764,6 +766,60 @@ void ClientCommand( edict_t *pEntity )
 	{
 		pPlayer->SelectLastItem();
 	}
+	// Start - VGUI Tutorial
+	else if (FStrEq(pcmd, "vguimenu"))
+	{
+		if (CMD_ARGC() >= 1)
+			GetClassPtr((CBasePlayer*)pev)->ShowVGUIMenu(atoi(CMD_ARGV(1)));
+	}
+	else if (FStrEq(pcmd, "vguikeypad"))
+	{
+		ClientPrint(pev, MSG_ONE, "CALLING VGUIKEYPAD 1:%s 2:%s 3:%s\n", CMD_ARGV(1), CMD_ARGV(2), CMD_ARGV(3));
+		
+		if (CMD_ARGC() >= 1) {
+			ClientPrint(pev, MSG_ONE, "CMD_ARGC() >= 1\n");
+			// Menu ID / EntityName / Password
+			GetClassPtr((CBasePlayer*)pev)->ShowVGUIKeypad(atoi(CMD_ARGV(1)), CMD_ARGV(2), CMD_ARGV(3));
+			ClientPrint(pev, MSG_ONE, "AFTER \n");
+		}
+	}
+	else if (FStrEq(pcmd, "keypad_submit"))
+	{
+		/*
+		if (CMD_ARGC() >= 1) {
+			ClientPrint(pev, MSG_ONE, "Player Submitted! Target:%s Code %s\n", CMD_ARGV(1), CMD_ARGV(2));
+		}*/
+
+		if (CMD_ARGC() >= 3)
+		{
+			const char* szTarget = CMD_ARGV(1);
+			const char* szCode = CMD_ARGV(2);
+
+			ALERT(at_console, "Player Submitted! Target: %s Code: %s\n", szTarget, szCode);
+
+			CBaseEntity* pEntity = UTIL_FindEntityByTargetname(NULL, szTarget);
+
+			if (pEntity)
+			{
+				CTargetShowVGUIKeypad* pKeypad = (CTargetShowVGUIKeypad*)pEntity;
+
+				ALERT(at_console, "Entity %s found!\n", szTarget);
+				pKeypad->CheckCode(szCode, GetClassPtr((CBasePlayer*)pev));
+			}
+			else
+			{
+				ALERT(at_console, "Entity %s not found!\n", szTarget);
+			}
+		}
+
+	}
+	// End - VGUI Tutorial
+	// Start - VGUI Tutorial 2
+	else if (FStrEq(pcmd, "test_say"))
+	{
+		ClientPrint(pev, MSG_ONE, "Good job!  It worked!\n");
+	}
+	// End - VGUI Tutorial 2
 	else if( FStrEq( pcmd, "nightvision" ) )
 	{
 		pPlayer->NVGToggle();

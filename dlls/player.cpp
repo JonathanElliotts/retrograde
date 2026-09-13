@@ -261,6 +261,9 @@ int gmsgObjectHint = 0;
 int gmsgRain = 0;
 int gmsgSnow = 0;
 
+int gmsgVGUIMenu = 0; // VGUI Tutorial 
+int gmsgVGUIKeypad = 0;
+
 static CFollowingMonster* CanRecruit(CBaseEntity* pFriend, CBasePlayer* player)
 {
 	if (!pFriend->IsFullyAlive())
@@ -368,9 +371,30 @@ void LinkUserMessages( void )
 
 	gmsgRain = REG_USER_MSG("Rain", -1);
 	gmsgSnow = REG_USER_MSG("Snow", -1);
+
+	gmsgVGUIMenu = REG_USER_MSG("VGUIMenu", 1); // VGUI Tutorial
+	gmsgVGUIKeypad = REG_USER_MSG("VGUIKeypad", -1); // VGUI Tutorial
 }
 
 LINK_ENTITY_TO_CLASS( player, CBasePlayer )
+
+// Start - VGUI Tutorial
+void CBasePlayer::ShowVGUIMenu(int iMenuID)
+{
+	MESSAGE_BEGIN(MSG_ONE, gmsgVGUIMenu, NULL, pev);
+		WRITE_BYTE(iMenuID);
+	MESSAGE_END();
+}
+// End - VGUI Tutorial
+
+void CBasePlayer::ShowVGUIKeypad(int iMenuID, const char* szEntityName, const char* szPassword)
+{
+	MESSAGE_BEGIN(MSG_ONE, gmsgVGUIKeypad, NULL, pev);
+		WRITE_BYTE(iMenuID);
+		WRITE_STRING(STRING(szEntityName));
+		WRITE_STRING(STRING(szPassword));
+	MESSAGE_END();
+}
 
 void CBasePlayer::Pain( void )
 {

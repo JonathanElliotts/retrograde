@@ -93,7 +93,7 @@ constexpr Color3 VortigauntBeamLightColor = Color3(255, 180, 96);
 #define ISLAVE_SNARKS		(1 << 1)
 #define ISLAVE_HEADCRABS	(1 << 2)
 
-#define ISLAVE_COIL_ATTACK_RADIUS 196
+#define ISLAVE_COIL_ATTACK_RADIUS 196 //320 //196
 
 #define ISLAVE_SPAWNFAMILIAR_SPRITE "sprites/bexplo.spr"
 #define ISLAVE_SPAWNFAMILIAR_DELAY 6

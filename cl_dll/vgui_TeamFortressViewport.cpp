@@ -509,6 +509,10 @@ TeamFortressViewport::TeamFortressViewport( int x, int y, int wide, int tall ) :
 	m_iInitialized = false;
 	m_pTeamMenu = NULL;
 	m_pClassMenu = NULL;
+	m_pFirstMenu = NULL; // VGUI Tutorial
+	m_pLightsOutMenu = NULL;
+	m_pKeypadMenu = NULL;
+	m_pWavelengMenu = NULL;
 	m_pScoreBoard = NULL;
 	m_pSpectatorPanel = NULL;
 	m_pCurrentMenu = NULL;
@@ -569,6 +573,10 @@ TeamFortressViewport::TeamFortressViewport( int x, int y, int wide, int tall ) :
 	// VGUI MENUS
 	CreateTeamMenu();
 	CreateClassMenu();
+	CreateFirstMenu(); // VGUI Tutorial
+	CreateLightsOutMenu();
+	CreateKeypadMenu();
+	CreateWavelengMenu();
 	CreateSpectatorMenu();
 	CreateScoreBoard();
 	// Init command menus
@@ -608,6 +616,24 @@ void TeamFortressViewport::Initialize( void )
 	{
 		m_pClassMenu->Initialize();
 	}
+	// Start - VGUI Tutorial
+	if (m_pFirstMenu)
+	{
+		m_pFirstMenu->setVisible(false);
+	}
+	if (m_pLightsOutMenu)
+	{
+		m_pLightsOutMenu->setVisible(false);
+	}
+	if (m_pKeypadMenu)
+	{
+		m_pKeypadMenu->setVisible(false);
+	}
+	if (m_pWavelengMenu)
+	{
+		m_pWavelengMenu->setVisible(false);
+	}
+	// End - VGUI Tutorial
 	if( m_pScoreBoard )
 	{
 		m_pScoreBoard->Initialize();
@@ -639,6 +665,9 @@ void TeamFortressViewport::Initialize( void )
 		m_iValidClasses[i] = 0;
 		m_sTeamNames[i][0] = '\0';
 	}
+
+	m_passTarget[0] = '\0';
+	m_passPass[0] = '\0';
 
 	App::getInstance()->setCursorOveride( App::getInstance()->getScheme()->getCursor(Scheme::scu_none) );
 }
@@ -1305,6 +1334,7 @@ void TeamFortressViewport::UpdateSpectatorPanel()
 
 		// update spectator panel
 		gViewPort->m_pSpectatorPanel->Update();
+
 	}
 	else
 	{
@@ -1500,6 +1530,24 @@ void TeamFortressViewport::ShowVGUIMenu( int iMenu )
 		pNewMenu = ShowClassMenu();
 		break;
 
+		// Start - VGUI Tutorial
+	case MENU_FIRSTMENU:
+		pNewMenu = ShowFirstMenu();
+		break;
+		// End - VGUI Tutorial
+
+	case MENU_LIGHTSOUTMENU:
+		pNewMenu = ShowLightsOutMenu();
+		break;
+
+	case MENU_KEYPADMENU:
+		pNewMenu = ShowKeypadMenu();
+		break;
+
+	case MENU_WAVELENGMENU:
+		pNewMenu = ShowWavelengMenu();
+		break;
+
 	default:
 		break;
 	}
@@ -1619,6 +1667,103 @@ void TeamFortressViewport::CreateClassMenu()
 	m_pClassMenu = new CClassMenuPanel( 100, false, 0, 0, ScreenWidth, ScreenHeight );
 	m_pClassMenu->setParent( this );
 	m_pClassMenu->setVisible( false );
+}
+
+// Start - VGUI Tutorial
+//======================================================================================
+// OUR FIRST MENU
+//======================================================================================
+// Show the FirstMenu
+CMenuPanel* TeamFortressViewport::ShowFirstMenu()
+{
+	// Don't open menus in demo playback
+	if (gEngfuncs.pDemoAPI->IsPlayingback())
+		return NULL;
+
+	m_pFirstMenu->Reset();
+	return m_pFirstMenu;
+}
+
+void TeamFortressViewport::CreateFirstMenu()
+{
+	// Create the panel
+	m_pFirstMenu = new CFirstMenu(100, false, 0, 0, ScreenWidth, ScreenHeight);
+	m_pFirstMenu->setParent(this);
+	m_pFirstMenu->setVisible(false);
+}
+// End - VGUI Tutorial
+
+//======================================================================================
+// Lights Out Menu
+//======================================================================================
+// Show the FirstMenu
+CMenuPanel* TeamFortressViewport::ShowLightsOutMenu()
+{
+	// Don't open menus in demo playback
+	if (gEngfuncs.pDemoAPI->IsPlayingback())
+		return NULL;
+
+	m_pLightsOutMenu->Reset();
+	return m_pLightsOutMenu;
+}
+
+void TeamFortressViewport::CreateLightsOutMenu()
+{
+	// Create the panel
+	m_pLightsOutMenu = new CLightsOutMenu(100, false, 0, 0, ScreenWidth, ScreenHeight);
+	m_pLightsOutMenu->setParent(this);
+	m_pLightsOutMenu->setVisible(false);
+}
+
+//======================================================================================
+// Keypad Menu
+//======================================================================================
+// Show the FirstMenu
+CMenuPanel* TeamFortressViewport::ShowKeypadMenu()
+{
+	// Don't open menus in demo playback
+	if (gEngfuncs.pDemoAPI->IsPlayingback())
+		return NULL;
+
+	m_pKeypadMenu->Reset();
+	m_pKeypadMenu->SetPasscode(m_passTarget, m_passPass);
+
+	/*
+	strncpy(m_pKeypadMenu->m_passPass, m_passPass, 63);
+	m_pKeypadMenu->m_passPass[63] = '\0';
+	strncpy(m_pKeypadMenu->m_passTarget, m_passTarget, 63);
+	m_pKeypadMenu->m_passTarget[63] = '\0';*/
+
+	//m_pKeypadMenu->setLast(*m_passPass, *m_passTarget);
+
+	return m_pKeypadMenu;
+}
+
+void TeamFortressViewport::CreateKeypadMenu()
+{
+	m_pKeypadMenu = new CKeypadMenu(100, false, 0, 0, ScreenWidth, ScreenHeight);
+	m_pKeypadMenu->setParent(this);
+	m_pKeypadMenu->setVisible(false);
+}
+
+//======================================================================================
+// Wavelength Menu
+//======================================================================================
+CMenuPanel* TeamFortressViewport::ShowWavelengMenu()
+{
+	// Don't open menus in demo playback
+	if (gEngfuncs.pDemoAPI->IsPlayingback())
+		return NULL;
+
+	m_pWavelengMenu->Reset();
+	return m_pWavelengMenu;
+}
+
+void TeamFortressViewport::CreateWavelengMenu()
+{
+	m_pWavelengMenu = new CWavelengMenu(100, false, 0, 0, ScreenWidth, ScreenHeight);
+	m_pWavelengMenu->setParent(this);
+	m_pWavelengMenu->setVisible(false);
 }
 
 //======================================================================================
@@ -1961,6 +2106,77 @@ int TeamFortressViewport::MsgFunc_VGUIMenu( const char *pszName, int iSize, void
 	// Bring up the menu6
 	ShowVGUIMenu( iMenu );
 
+	return 1;
+}
+
+/*
+int TeamFortressViewport::MsgFunc_VGUIKeypad(const char* pszName, int iSize, void* pbuf)
+{
+
+	unsigned char* pBytes = (unsigned char*)pbuf;
+	gEngfuncs.Con_Printf("VGUIKeypad raw dump (%d bytes): ", iSize);
+	for (int i = 0; i < iSize; i++)
+	{
+		gEngfuncs.Con_Printf("%02X ", pBytes[i]);
+	}
+	gEngfuncs.Con_Printf("\n");
+
+	// Also dump as chars (for strings)
+	gEngfuncs.Con_Printf("As chars: ");
+	for (int i = 0; i < iSize; i++)
+	{
+		if (pBytes[i] >= 32 && pBytes[i] < 127)
+			gEngfuncs.Con_Printf("%c", pBytes[i]);
+		else
+			gEngfuncs.Con_Printf(".");
+	}
+	gEngfuncs.Con_Printf("\n");
+
+
+	BEGIN_READ(pbuf, iSize);
+
+	int iMenu = READ_BYTE();
+
+	// Map briefing includes the name of the map (because it's sent down before the client knows what map it is)
+	if (iMenu == MENU_KEYPADMENU) {
+		strncpyEnsureTermination(m_passTarget, READ_STRING());
+		strncpyEnsureTermination(m_passPass, READ_STRING());
+	}
+
+
+	if(m_passTarget[0])
+		gEngfuncs.Con_Printf("MsgFunc_VGUIKeypad m_passTarget is null... \n");
+	else
+		gEngfuncs.Con_Printf("MsgFunc_VGUIKeypad %s \n", m_passTarget);
+
+	if (m_passPass[0])
+		gEngfuncs.Con_Printf("MsgFunc_VGUIKeypad m_passPass is null... \n");
+	else
+		gEngfuncs.Con_Printf("MsgFunc_VGUIKeypad %s \n", m_passPass);
+
+
+
+	// Bring up the menu
+	ShowVGUIMenu(iMenu);
+
+	return 1;
+}
+*/
+
+int TeamFortressViewport::MsgFunc_VGUIKeypad(const char* pszName, int iSize, void* pbuf)
+{
+	BEGIN_READ(pbuf, iSize);
+	int iMenu = READ_BYTE();
+
+	gEngfuncs.Con_Printf("iMenu: %d, MENU_KEYPADMENU: %d\n", iMenu, MENU_KEYPADMENU);
+
+	if (iMenu == MENU_KEYPADMENU) {
+		strncpyEnsureTermination(m_passTarget, READ_STRING());
+		strncpyEnsureTermination(m_passPass, READ_STRING());
+		gEngfuncs.Con_Printf("Target: %s, Pass: %s\n", m_passTarget, m_passPass);
+	}
+
+	ShowVGUIMenu(iMenu);
 	return 1;
 }
 

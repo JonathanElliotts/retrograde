@@ -43,6 +43,9 @@
 #define	BARNEY_BODY_GUNDRAWN		1
 #define BARNEY_BODY_GUNGONE		2
 
+
+#define BARNEY_ATTACKRANGE1_MAX 1280.0f // WAS 1024
+
 class CBarney : public CTalkMonster
 {
 public:
@@ -280,7 +283,7 @@ void CBarney::SetYawSpeed( void )
 //=========================================================
 bool CBarney::CheckRangeAttack1( float flDot, float flDist )
 {
-	if( flDist <= 1024.0f && flDot >= 0.5f )
+	if( flDist <= BARNEY_ATTACKRANGE1_MAX && flDot >= 0.5f )
 	{
 		if( gpGlobals->time > m_checkAttackTime )
 		{

@@ -27,6 +27,7 @@
 #include <VGUI_ScrollPanel.h>
 #include <VGUI_ScrollBar.h>
 #include <VGUI_Slider.h>
+#include "vgui_slider2.h"
 
 // custom scheme handling
 #include "vgui_SchemeManager.h"
@@ -45,6 +46,11 @@
 #define MENU_CLASSHELP2 			7
 #define MENU_REPEATHELP 			8
 #define MENU_SPECHELP				9
+#define MENU_FIRSTMENU              30
+#define MENU_LIGHTSOUTMENU          60
+#define MENU_KEYPADMENU				61
+#define MENU_WAVELENGMENU			62
+
 using namespace vgui;
 
 class Cursor;
@@ -61,6 +67,11 @@ class CTransparentPanel;
 class CClassMenuPanel;
 class CTeamMenuPanel;
 class TeamFortressViewport;
+
+class CFirstMenu; // VGUI Tutorial
+class CLightsOutMenu;
+class CKeypadMenu;
+class CWavelengMenu;
 
 char *GetVGUITGAName( const char *pszName );
 BitmapTGA *LoadTGAForRes( const char* pImageName );
@@ -514,6 +525,20 @@ private:
 	void		 CreateClassMenu( void );
 	CMenuPanel*	 ShowClassMenu( void );
 	void		 CreateSpectatorMenu( void );
+
+	// Start - VGUI Tutorial
+	void			CreateFirstMenu(void);
+	CMenuPanel*		ShowFirstMenu(void);
+	// End - VGUI Tutorial
+
+	void			CreateLightsOutMenu(void);
+	CMenuPanel*		ShowLightsOutMenu(void);
+
+	void CreateKeypadMenu(void);
+	CMenuPanel* ShowKeypadMenu(void);
+
+	void CreateWavelengMenu(void);
+	CMenuPanel*		ShowWavelengMenu(void);
 	
 	// Scheme handler
 	CSchemeManager m_SchemeManager;
@@ -542,6 +567,9 @@ private:
 	char		m_sDetpackStrings[3][MAX_BUTTON_SIZE];
 
 	char		m_sMapName[64];
+
+	char		m_passTarget[64];
+	char		m_passPass[64]; // Retrograde
 
 	// helper function to update the player menu entries
 	void UpdatePlayerMenu(int menuIndex);
@@ -600,6 +628,7 @@ public:
 	int MsgFunc_Feign(const char *pszName, int iSize, void *pbuf );
 	int MsgFunc_Detpack(const char *pszName, int iSize, void *pbuf );
 	int MsgFunc_VGUIMenu(const char *pszName, int iSize, void *pbuf );
+	int MsgFunc_VGUIKeypad(const char* pszName, int iSize, void* pbuf);
 	void ShowMOTD();
 	int MsgFunc_MOTD( const char *pszName, int iSize, void *pbuf );
 	int MsgFunc_BuildSt( const char *pszName, int iSize, void *pbuf );
@@ -629,6 +658,10 @@ public:
 	int						m_SpectatorCameraMenu;
 	int						m_PlayerMenu; // a list of current player
 	CClassMenuPanel	*m_pClassMenu;
+	CFirstMenu *m_pFirstMenu; // VGUI Tutorial
+	CLightsOutMenu *m_pLightsOutMenu;	
+	CKeypadMenu *m_pKeypadMenu;
+	CWavelengMenu *m_pWavelengMenu;
 	ScorePanel		*m_pScoreBoard;
 	SpectatorPanel *m_pSpectatorPanel;
 	char			m_szServerName[ MAX_SERVERNAME_LENGTH ];
@@ -1587,6 +1620,190 @@ public:
 	CTFScrollPanel(int x,int y,int wide,int tall);
 };
 
+// Start - VGUI Tutorial
+//================================================================
+// First VGUI menu!
+//============================================================
+class CFirstMenu : public CMenuPanel
+{
+private:
+	CommandButton* m_pCancelButton;
+	CTransparentPanel* m_pPanel;
+	Label* m_pTitle;
+	CommandButton* m_pSpeak;
+	// Start - VGUI Tutorial 2
+	int                 m_iShowText;
+	Label* m_pText;
+	CommandButton* m_pShowButton;
+	CommandButton* m_pHideButton;
+	// End - VGUI Tutorial 2
+
+public:
+	CFirstMenu(int iTrans, int iRemoveMe, int x, int y, int wide, int tall);
+	void SetActiveInfo(int iShowText); // VGUI Tutorial 2
+};
+// End - VGUI Tutorial
+
+class CLightsOutMenu : public CMenuPanel
+{
+private:	
+	CommandButton* m_pCancelButton;
+	CTransparentPanel* m_pPanel;
+	Label* m_pTitle; // VGUI Tutorial 2
+
+	CommandButton* m_pNumberButton0;
+	CommandButton* m_pNumberButton1;
+	CommandButton* m_pNumberButton2;
+	CommandButton* m_pNumberButton3;
+	CommandButton* m_pNumberButton4;
+	CommandButton* m_pNumberButton5;
+	CommandButton* m_pNumberButton6;
+	CommandButton* m_pNumberButton7;
+	CommandButton* m_pNumberButton8;
+	CommandButton* m_pNumberButton9;
+
+public:
+	CLightsOutMenu(int iTrans, int iRemoveMe, int x, int y, int wide, int tall);
+};
+
+class CKeypadMenu : public CMenuPanel
+{
+private:
+	CommandButton* m_pCancelButton;
+	CTransparentPanel* m_pPanel;
+	Label* m_pTitle;
+
+	CommandButton* m_pNumberButton0;
+	CommandButton* m_pNumberButton1;
+	CommandButton* m_pNumberButton2;
+	CommandButton* m_pNumberButton3;
+	CommandButton* m_pNumberButton4;
+	CommandButton* m_pNumberButton5;
+	CommandButton* m_pNumberButton6;
+	CommandButton* m_pNumberButton7;
+	CommandButton* m_pNumberButton8;
+	CommandButton* m_pNumberButton9;
+
+	char m_passTarget[64];
+	char m_passPass[64];
+	char m_enteredCode[64];
+	int m_iCodeLength;
+
+public:	
+	CKeypadMenu(int iTrans, int iRemoveMe, int x, int y, int wide, int tall);
+
+	void SetPasscode(const char* target, const char* pass);
+	void AddDigit(char digit);
+	void ResetCode();
+	void Submit();
+	
+	const char* GetTarget() { return m_passTarget; }
+	const char* GetPass() { return m_passPass; }
+
+};
+
+class CMenuHandler_KeypadSubmit : public ActionSignal
+{
+public:
+	CMenuHandler_KeypadSubmit(CKeypadMenu* pMenu)
+	{
+		m_pMenu = pMenu;
+	}
+
+	virtual void actionPerformed(Panel* panel)
+	{
+		char szCmd[256];
+		sprintf(szCmd, "keypad_submit %s %s\n", m_pMenu->GetTarget(), m_pMenu->GetPass());
+		gEngfuncs.pfnClientCmd(szCmd);
+	}
+
+private:
+	CKeypadMenu* m_pMenu;
+};
+
+class CMenuHandler_KeypadDigit : public ActionSignal
+{
+public:
+	CMenuHandler_KeypadDigit(CKeypadMenu* pMenu, char digit)
+	{
+		m_pMenu = pMenu;
+		m_cDigit = digit;
+	}
+
+	virtual void actionPerformed(Panel* panel)
+	{
+		m_pMenu->AddDigit(m_cDigit);
+	}
+
+private:
+	CKeypadMenu* m_pMenu;
+	char m_cDigit;
+};
+
+
+// =======================================================
+// WAVELENGTH
+// =======================================================
+
+/* LAST WORKING
+class CWavelengMenu : public CMenuPanel
+{
+private:
+	CommandButton* m_pCancelButton;
+	CTransparentPanel* m_pWavePanel;
+	Label* m_pWavePoints[100];
+	Label* m_pTitleLabel;
+
+	Slider2* m_pAmplitudeSlider;  // Changed from ScrollBar
+	Slider2* m_pFrequencySlider;  // Changed from ScrollBar
+	Label* m_pAmplitudeLabel;
+	Label* m_pFrequencyLabel;
+	Label* m_pAmplitudeValueLabel;
+	Label* m_pFrequencyValueLabel;
+
+	float m_fTime;
+
+public:
+	CWavelengMenu(int iTrans, int iRemoveMe, int x, int y, int wide, int tall);
+	void paintBackground() override;
+};*/
+
+// WavelengMenu.h
+class CWavelengMenu : public CMenuPanel
+{
+private:
+	CommandButton* m_pCancelButton;
+	CTransparentPanel* m_pWavePanel;
+	Label* m_pWavePoints[100];
+	Label* m_pTitleLabel;
+	Label* m_pStatusLabel;
+
+	Slider2* m_pAmplitudeSlider;
+	Slider2* m_pFrequencySlider;
+	Label* m_pAmplitudeLabel;
+	Label* m_pFrequencyLabel;
+	Label* m_pAmplitudeValueLabel;
+	Label* m_pFrequencyValueLabel;
+
+	// Boundary lines
+	Label* m_pUpperBoundLine;
+	Label* m_pLowerBoundLine;
+
+	float m_fTime;
+
+	float m_fTargetAmplitudeMin;
+	float m_fTargetAmplitudeMax;
+	float m_fTargetFrequencyMin;
+	float m_fTargetFrequencyMax;
+
+public:
+	CWavelengMenu(int iTrans, int iRemoveMe, int x, int y, int wide, int tall);
+	void paintBackground() override;
+
+	void SetTargetAmplitude(float min, float max);
+	void SetTargetFrequency(float min, float max);
+	bool IsInTargetRange();
+};
 //================================================================
 // Menu Panels that take key input
 //============================================================
